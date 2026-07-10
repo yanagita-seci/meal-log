@@ -1,5 +1,5 @@
 // ごはん記録 Service Worker — アプリ本体をキャッシュしてオフラインでも起動可能に
-const CACHE = "meallog-v1";
+const CACHE = "meallog-v2";
 const ASSETS = ["./", "./index.html", "./foods.js", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

@@ -70,16 +70,18 @@
   .hint { font-size: 12px; color: var(--sub); line-height: 1.6; }
 
   /* ── capture page ── */
+  .pick-grid { display: flex; gap: 10px; }
   .photo-btn {
-    width: 100%; border: 2px dashed #c8d2c9; border-radius: 16px;
-    background: #fbfcfa; padding: 34px 16px; text-align: center; cursor: pointer;
+    flex: 1; border: 2px dashed #c8d2c9; border-radius: 16px;
+    background: #fbfcfa; padding: 26px 10px; text-align: center; cursor: pointer;
     font-family: inherit; color: var(--sub); font-size: 14px;
   }
-  .photo-btn .big { font-size: 42px; display: block; margin-bottom: 8px; }
+  .photo-btn:active { background: #eef4ee; }
+  .photo-btn .big { font-size: 38px; display: block; margin-bottom: 8px; }
   #photoPreviewWrap { display: none; position: relative; margin-bottom: 14px; }
   #photoPreview { width: 100%; border-radius: 16px; display: block; max-height: 300px; object-fit: cover; }
-  #retakeBtn {
-    position: absolute; top: 10px; right: 10px;
+  .preview-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; }
+  .preview-actions button {
     background: rgba(0,0,0,0.55); color: #fff; border: none; border-radius: 20px;
     padding: 7px 14px; font-size: 13px; font-family: inherit; cursor: pointer;
   }
@@ -234,16 +236,24 @@
   <!-- ════ 記録ページ ════ -->
   <section class="page active" id="page-capture">
     <div id="photoPickWrap">
-      <button class="photo-btn" id="photoBtn">
-        <span class="big">📷</span>
-        タップしてご飯の写真を撮る<br>
-        <span style="font-size:11px">(写真なしでも下から料理を選んで記録できます)</span>
-      </button>
+      <div class="pick-grid">
+        <button class="photo-btn" id="photoBtn">
+          <span class="big">📷</span>カメラで撮る
+        </button>
+        <button class="photo-btn" id="libraryBtn">
+          <span class="big">🖼</span>写真から選ぶ
+        </button>
+      </div>
+      <p class="hint" style="text-align:center; margin:8px 0 14px">(写真なしでも下から料理を選んで記録できます)</p>
       <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="libraryInput" accept="image/*" hidden>
     </div>
     <div id="photoPreviewWrap">
       <img id="photoPreview" alt="食事の写真">
-      <button id="retakeBtn">撮り直す</button>
+      <div class="preview-actions">
+        <button id="retakeBtn">📷 撮り直す</button>
+        <button id="repickBtn">🖼 選び直す</button>
+      </div>
     </div>
     <div id="aiStatus"></div>
     <div class="card" id="aiCard" style="display:none">
@@ -392,9 +402,13 @@ let currentPhotoBlob = null;
 let selectedItems = []; // {name, kcal, p, qty}
 
 $("photoBtn").addEventListener("click", () => $("photoInput").click());
+$("libraryBtn").addEventListener("click", () => $("libraryInput").click());
 $("retakeBtn").addEventListener("click", () => $("photoInput").click());
+$("repickBtn").addEventListener("click", () => $("libraryInput").click());
 
-$("photoInput").addEventListener("change", async e => {
+$("libraryInput").addEventListener("change", onPhotoPicked);
+$("photoInput").addEventListener("change", onPhotoPicked);
+async function onPhotoPicked(e) {
   const file = e.target.files[0];
   if (!file) return;
   const { blob, dataUrl } = await resizeImage(file, 700);
@@ -405,7 +419,7 @@ $("photoInput").addEventListener("change", async e => {
   updateSaveBtn();
   classifyPhoto($("photoPreview"));
   e.target.value = "";
-});
+}
 
 function resizeImage(file, maxSize) {
   return new Promise(res => {
