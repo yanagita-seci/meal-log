@@ -1,0 +1,16 @@
+{
+  "name": "ごはん記録 — カロリー・たんぱく質トラッカー",
+  "short_name": "ごはん記録",
+  "description": "食事の写真からカロリーとたんぱく質を記録するアプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f4",
+  "theme_color": "#34a853",
+  "lang": "ja",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
